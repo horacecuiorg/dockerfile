@@ -22,6 +22,7 @@
 | [dockercli](file:///home/ubuntu/githuborg/public/DockerFile/dockercli) | `latest` | `debian:bullseye-slim` | 轻量化 Docker 交互环境，内置 Docker-CLI 和 Compose，能动态对齐运行时宿主机 UID/GID 权限。 |
 | [dockercli_sshd](file:///home/ubuntu/githuborg/public/DockerFile/dockercli_sshd) | `latest` | `ubuntu:22.04` | 继承自 Ubuntu 并集成了 Docker CLI 和 SSH 服务，允许通过 SSH 远程访问并管理宿主机 Docker。 |
 | [python_3.11-slim-cn](file:///home/ubuntu/githuborg/public/DockerFile/python_3.11-slim-cn) | `latest` | `python:3.11-slim` | 针对国内使用环境预配置的 Python 运行时环境，预装常用 Web 库并修改了阿里云 APT 与 PIP 源。 |
+| [python-app-base](file:///home/ubuntu/githuborg/public/DockerFile/python-app-base) | `latest` | `python:3.11-slim` | **服务级 Python 底座**：合并 host-api / temporal-python-worker / newAPIAutoProbe 全部依赖（fastapi/uvicorn/temporalio/pydantic/httpx/oci/paramiko/sqlalchemy/pymysql/DBUtils 等），依赖变更只需重建本镜像，服务 Dockerfile 仅 COPY 代码。 |
 | [userssh](file:///home/ubuntu/githuborg/public/DockerFile/userssh) | `latest` | `ubuntu:22.04` | SSH 转发隧道客户端，提供自动断线重连、心跳保持与日志滚动裁剪功能。 |
 | [alpine319](file:///home/ubuntu/githuborg/public/DockerFile/alpine319) | `latest` | `node:23.11.1-alpine` | Alpine 轻量 Node.js 23 交互镜像，并包含 Cloudflared 工具。 |
 | [hello-world](file:///home/ubuntu/githuborg/public/DockerFile/hello-world) | `latest` | `hello-world` | 基础测试测试镜像。 |
@@ -72,6 +73,7 @@ This repository is designed to manage, build, and publish a collection of custom
 | [dockercli](file:///home/ubuntu/githuborg/public/DockerFile/dockercli) | `latest` | `debian:bullseye-slim` | Lightweight Docker environment with Docker-CLI and Compose, dynamically aligning container UID/GID permissions with the host. |
 | [dockercli_sshd](file:///home/ubuntu/githuborg/public/DockerFile/dockercli_sshd) | `latest` | `ubuntu:22.04` | Integrates Docker CLI and SSH service to allow remote Docker management via SSH connections. |
 | [python_3.11-slim-cn](file:///home/ubuntu/githuborg/public/DockerFile/python_3.11-slim-cn) | `latest` | `python:3.11-slim` | Python runtime environment optimized for usage in China (Aliyun APT and PyPI mirrors configured for runtime usage). |
+| [python-app-base](file:///home/ubuntu/githuborg/public/DockerFile/python-app-base) | `latest` | `python:3.11-slim` | **Service-level Python base**: aggregates all deps of host-api / temporal-python-worker / newAPIAutoProbe (fastapi/uvicorn/temporalio/pydantic/httpx/oci/paramiko/sqlalchemy/pymysql/DBUtils etc). Rebuild only this image on dependency changes; service Dockerfiles just COPY code. |
 | [userssh](file:///home/ubuntu/githuborg/public/DockerFile/userssh) | `latest` | `ubuntu:22.04` | SSH client tunnel container featuring auto-reconnect, keep-alive, and automatic log rotation/trimming. |
 | [alpine319](file:///home/ubuntu/githuborg/public/DockerFile/alpine319) | `latest` | `node:23.11.1-alpine` | Alpine Node.js 23 environment equipped with Cloudflared tool. |
 | [hello-world](file:///home/ubuntu/githuborg/public/DockerFile/hello-world) | `latest` | `hello-world` | Basic hello-world test image. |
@@ -127,6 +129,7 @@ graph TD
     dockercli["cyhfch/dockercli:latest"]
     dockercli_sshd["cyhfch/dockercli_sshd:latest"]
     pycn["cyhfch/python_3.11-slim-cn:latest"]
+    pyappbase["ghcr.io/horacecuiorg/dockerfile/python-app-base:latest"]
     userssh["cyhfch/userssh:latest"]
     userssh_use["cyhfch/userssh:use (userssh/Dockerfile_use)"]
     alpine319["cyhfch/alpine319:latest"]
@@ -143,6 +146,11 @@ graph TD
     debian_bullseye --> dockercli
     ubuntu22 --> dockercli_sshd
     py311 --> pycn
+    py311 --> pyappbase
+    %% Service images derived from python-app-base (in their own repos)
+    pyappbase -.-> host_api_svc["host-api (ghcr.io/horacecuiorg/k3s/host-api)"]
+    pyappbase -.-> worker_svc["temporal-python-worker (ghcr.io/horacecuiorg/k3s/temporal-python-worker)"]
+    pyappbase -.-> probe_svc["newapi-autoprobe (ghcr.io/horacecuiorg/k3s/newapi-autoprobe)"]
     
     ubuntu22 --> userssh
     userssh --> userssh_use
