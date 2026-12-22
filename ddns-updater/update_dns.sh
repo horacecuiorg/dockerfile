@@ -8,7 +8,7 @@ fi
 echo "[$(date '+%Y-%m-%d %H:%M:%S')] 开始获取 IP 地址..."
 
 IPV6_ADDR=$(curl -6 -s --connect-timeout 5 --max-time 10 ip.sb | awk -F: '{print $1":"$2":"$3":"$4}')
-IPV4_ADDR=$(curl -4 -s --connect-timeout 5 --max-time 10 ip.sb)
+#IPV4_ADDR=$(curl -4 -s --connect-timeout 5 --max-time 10 ip.sb)
 
 if [ -n "$IPV6_ADDR" ] && [ "$IPV6_ADDR" != ":::" ]; then
     echo "成功获取到 IPv6 地址的前四段: ${IPV6_ADDR}"
@@ -18,7 +18,7 @@ else
     MY_IPV6_ADDR="1111:1111:1111:1111"
 fi
 
-echo "当前 IPv4 地址: ${IPV4_ADDR:-未获取到}"
+#echo "当前 IPv4 地址: ${IPV4_ADDR:-未获取到}"
 echo "开始更新 DNS 服务，使用的 IPv6 前缀是: ${MY_IPV6_ADDR}"
 
 TARGET_URL="${DNS_UPDATE_URL%/}/?pre=${MY_IPV6_ADDR}"
