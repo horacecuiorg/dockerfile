@@ -41,6 +41,8 @@ echo "📦 Building $service:$tag from $dockerfile..."
 docker buildx build \
   --file "$dockerfile" \
   --platform "$platforms" \
+  --provenance=false \
+  --sbom=false \
   --cache-from type=gha,scope=$service \
   --cache-to type=gha,mode=max,scope=$service \
   --progress=plain \
