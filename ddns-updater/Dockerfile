@@ -1,5 +1,5 @@
 FROM alpine:3.20
-LABEL version="20261222-v1.0.2"
+LABEL version="20261222-v1.0.3"
 RUN apk add --no-cache curl tzdata
 
 ARG TARGETARCH
