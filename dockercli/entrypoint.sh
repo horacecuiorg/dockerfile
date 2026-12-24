@@ -39,7 +39,12 @@ else
     useradd -m -u "$USER_ID" -g "$GROUP_ID" -s /bin/bash "$USERNAME"
 fi
 
-# Docker GID 映射组
+# ===== Docker GID 映射组（自动探测 docker.sock 属组） =====
+if [ -S /var/run/docker.sock ]; then
+    DOCKER_GID=$(stat -c '%g' /var/run/docker.sock)
+    echo "Detected /var/run/docker.sock GID: $DOCKER_GID"
+fi
+
 if [ -n "$DOCKER_GID" ]; then
     DOCKER_GROUP_NAME=dockerhost
     if ! getent group "$DOCKER_GID" >/dev/null; then
