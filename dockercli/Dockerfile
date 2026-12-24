@@ -1,4 +1,4 @@
-FROM debian:bullseye-slim
+FROM debian:bookworm-slim
 LABEL version="20261224-v1.0.2"
 # 安装基础工具、sudo、Docker CLI 和 Compose
 RUN apt-get update && apt-get install -y \
