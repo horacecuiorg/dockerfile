@@ -1,6 +1,7 @@
 FROM debian:bookworm-slim
-LABEL version="20261224-v1.0.2"
-# 安装基础工具、sudo、Docker CLI 和 Compose
+LABEL version="20261224-v1.0.3"
+
+# 安装基础工具
 RUN apt-get update && apt-get install -y \
     curl \
     gnupg \
@@ -20,17 +21,24 @@ RUN curl -fsSL https://download.docker.com/linux/debian/gpg | gpg --dearmor -o /
     docker-compose-plugin \
     && rm -rf /var/lib/apt/lists/*
 
-# 复制启动脚本
+# 预置默认用户并赋予免密 sudo（关键）
+RUN groupadd -g 1000 dockeruser && \
+    useradd -m -u 1000 -g 1000 -s /bin/bash dockeruser && \
+    usermod -aG sudo dockeruser && \
+    echo "dockeruser ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/dockeruser && \
+    chmod 0440 /etc/sudoers.d/dockeruser
+
 COPY entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh
 
-# 默认用户参数
 ENV UID=1000 \
     GID=1000 \
     USERNAME=dockeruser \
     GROUPNAME=dockeruser \
     DOCKER_GID=999
-# 可通过 .env 文件或运行时覆盖
+
+# 切换默认用户：docker exec 进来默认就是 dockeruser
+USER dockeruser
 
 ENTRYPOINT ["/entrypoint.sh"]
 CMD ["bash"]
