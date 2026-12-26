@@ -158,3 +158,17 @@ graph TD
     node_alpine --> alpine319
     hw_base --> helloworld
 ```
+
+<!-- github-actions-workflows -->
+## GitHub Actions Workflows
+
+本仓库 `.github/workflows/` 下共有 **6** 个 workflow：
+
+| Workflow | 名称 | 触发 | Runner | 主要步骤 | 用到的 secrets / vars |
+|---|---|---|---|---|---|
+| `blank.yml` | CI | workflow_dispatch | ubuntu-latest | build: uses:actions/checkout → Run a one-line script → Run a multi-line script | — |
+| `build.yml` | Build and Push Docker Images | push(paths=**/Dockerfile/**/entrypoint.py/**/entrypoint.sh); workflow_dispatch | ubuntu-latest | build: Checkout → Set up QEMU → Set up Docker Buildx → Log in to Docker Hub → Log in to GHCR → Detect changed services → Build and push each service → Show pushed images summary | secrets: DOCKER_NAMESPACE, DOCKER_PASSWORD, GHCR_NAMESPACE, GHCR_ORG_NAMESPACE, GHCR_PAT |
+| `build_new.yml` | Build and Push Docker Images to Both Registries | workflow_dispatch | ubuntu-latest | build: Checkout code → Set up QEMU → Set up Docker Buildx → Log in to Docker Hub → Log in to GHCR → Detect changed services → Build Docker images (with pushing) → Show pushed images summary | secrets: DOCKER_NAMESPACE, DOCKER_PASSWORD, GHCR_NAMESPACE, GHCR_ORG_NAMESPACE, GHCR_PAT; vars: GHCR_ORG_NAMESPACE |
+| `cleanup.yml` | Safe Package Cleanup | workflow_dispatch（inputs: packages, dry_run, keep_n） | ubuntu-latest | cleanup: Safe Cleanup GHCR Images | secrets: GHCR_PAT |
+| `dockerhub_image_lister.yml` | List Docker Hub Images | workflow_dispatch（inputs: namespace, use_auth） | ubuntu-latest | list_images: Checkout repository → Set up Python → Install Python dependencies → Run Docker Hub Image Lister Script → Verify and use JSON output (Example) | secrets: DOCKER_HUB_PASSWORD, DOCKER_HUB_USERNAME |
+| `manual_build.yml` | Manual Build and Push | workflow_dispatch（inputs: service） | ubuntu-latest | manual-build: Checkout → Set up QEMU → Set up Docker Buildx → Log in to Docker Hub → Log in to GHCR → Run build script for one service → Show pushed images | secrets: DOCKER_NAMESPACE, DOCKER_PASSWORD, GHCR_NAMESPACE, GHCR_ORG_NAMESPACE, GHCR_PAT |
