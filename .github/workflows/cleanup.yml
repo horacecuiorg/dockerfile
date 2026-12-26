@@ -26,7 +26,7 @@ jobs:
       packages: write
     steps:
       - name: Safe Cleanup GHCR Images
-        uses: dataaxiom/ghcr-cleanup-action@v1
+        uses: dataaxiom/ghcr-cleanup-action@ac45a8c04b1eb4b27974ca79a0a74f344c93664b
         with:
           token: ${{ secrets.GHCR_PAT }}
           packages: ${{ github.event.inputs.packages || 'dockerfile/ubuntu2204,dockerfile/dockercli,dockerfile/python,dockerfile/userssh,dockerfile/alpine319,dockerfile/hello-world' }}
